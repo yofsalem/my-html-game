@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>لعبة X و ♥</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        body {
+            background-color: #6d8bb6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        
+        .container {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            text-align: center;
+            width: 100%;
+            max-width: 95vw;
+        }
+        
+        h1 {
+            color: #674179;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .status {
+            font-size: 1.2rem;
+            margin: 15px 0;
+            color: #6d8bb6;
+            font-weight: bold;
+            min-height: 1.5rem;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 8px;
+            margin: 15px auto;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .cell {
+            background-color: #f0f4ff;
+            border: 3px solid #6d8bb6;
+            border-radius: 10px;
+            aspect-ratio: 1/1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        
+        .cell:active {
+            background-color: #e0e8ff;
+            transform: scale(0.95);
+        }
+        
+        .cell.x {
+            color: #674179;
+        }
+        
+        .cell.heart {
+            color: #674179;
+        }
+        
+        .controls {
+            margin-top: 20px;
+        }
+        
+        .reset-btn {
+            background-color: #674179;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 100%;
+            max-width: 200px;
+        }
+        
+        .reset-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* نافذة البوب آب */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        
+        .popup-content {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            border: 4px solid #674179;
+        }
+        
+        .popup h2 {
+            color: #674179;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .popup p {
+            color: #6d8bb6;
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            background-color: #6d8bb6;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 100%;
+        }
+        
+        .close-btn:active {
+            background-color: #674179;
+            transform: scale(0.95);
+        }
+        
+        .winner {
+            animation: pulse 1s infinite;
+            background-color: rgba(109, 139, 182, 0.2);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @media (max-width: 350px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .cell {
+                font-size: 2rem;
+            }
+            
+            .popup-content {
+                padding: 15px;
+            }
+            
+            .popup h2 {
+                font-size: 1.3rem;
+            }
+        }
+        
+        /* تحسينات لللمس */
+        @media (hover: none) and (pointer: coarse) {
+            .cell:hover {
+                background-color: #f0f4ff;
+            }
+            
+            .reset-btn:hover {
+                transform: none;
+            }
+            
+            .reset-btn:active {
+                transform: scale(0.95);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> this week ur message will deliverd through a game .. </h1>
+        
+        <div class="status" id="status">دور: X</div>
+        
+        <div class="board" id="board">
+            <div class="cell" data-cell></div>
+            <div class="cell" data-cell></div>
+            <div class="cell" data-cell></div>
+            <div class="cell" data-cell></div>
+            <div class="cell" data-cell></div>
+            <div class="cell" data-cell></div>
+            <div class="cell" data-cell></div>
+            <div class="cell" data-cell></div>
+            <div class="cell" data-cell></div>
+        </div>
+        
+        <div class="controls">
+            <button class="reset-btn" id="resetBtn"> play again </button>
+        </div>
+    </div>
+
+    <!-- نافذة البوب آب -->
+    <div class="popup" id="popup">
+        <div class="popup-content">
+            <h2>love you!</h2>
+            <p>With you, I learned that winning doesn't matter<br>
+            Being with you does<br>
+            I can lose a challenge and still feel happy, because in the end, I won your smile</p>
+            <button class="close-btn" id="closeBtn">again</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // العناصر
+            const cells = document.querySelectorAll('[data-cell]');
+            const status = document.getElementById('status');
+            const resetBtn = document.getElementById('resetBtn');
+            const popup = document.getElementById('popup');
+            const closeBtn = document.getElementById('closeBtn');
+            
+            // متغيرات اللعبة
+            let currentPlayer = 'X';
+            let gameBoard = ['', '', '', '', '', '', '', '', ''];
+            let gameActive = true;
+            
+            // أنماط الفوز
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // أفقي
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // عمودي
+                [0, 4, 8], [2, 4, 6]              // قطري
+            ];
+            
+            // الرسائل
+            const winMessage = () => `فوز: ${currentPlayer === 'X' ? 'X' : '♥'}!`;
+            const drawMessage = () => `تعادل!`;
+            const currentPlayerTurn = () => `دور: ${currentPlayer === 'X' ? 'X' : '♥'}`;
+            
+            // تحديث الحالة
+            status.innerHTML = currentPlayerTurn();
+            
+            // التعامل مع النقر على الخلية
+            function handleCellClick(e) {
+                const cell = e.target.closest('[data-cell]');
+                if (!cell) return;
+                
+                const cellIndex = Array.from(cells).indexOf(cell);
+                
+                // التحقق إذا كانت الخلية محجوزة أو اللعبة متوقفة
+                if (gameBoard[cellIndex] !== '' || !gameActive) return;
+                
+                // تحديث الخلية واللوحة
+                gameBoard[cellIndex] = currentPlayer;
+                cell.classList.add(currentPlayer === 'X' ? 'x' : 'heart');
+                cell.textContent = currentPlayer === 'X' ? 'X' : '♥';
+                
+                // التحقق من الفوز
+                if (checkWin()) {
+                    status.textContent = winMessage();
+                    gameActive = false;
+                    highlightWinCells();
+                    
+                    // عرض رسالة البوب آب بعد تأخير بسيط
+                    setTimeout(() => {
+                        popup.style.display = 'flex';
+                    }, 800);
+                    
+                    return;
+                }
+                
+                // التحقق من التعادل
+                if (checkDraw()) {
+                    status.textContent = drawMessage();
+                    gameActive = false;
+                    return;
+                }
+                
+                // تبديل اللاعب
+                currentPlayer = currentPlayer === 'X' ? 'heart' : 'X';
+                status.textContent = currentPlayerTurn();
+            }
+            
+            // التحقق من الفوز
+            function checkWin() {
+                for (const pattern of winPatterns) {
+                    const [a, b, c] = pattern;
+                    if (
+                        gameBoard[a] !== '' &&
+                        gameBoard[a] === gameBoard[b] &&
+                        gameBoard[a] === gameBoard[c]
+                    ) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            
+            // تلوين خلايا الفوز
+            function highlightWinCells() {
+                for (const pattern of winPatterns) {
+                    const [a, b, c] = pattern;
+                    if (
+                        gameBoard[a] !== '' &&
+                        gameBoard[a] === gameBoard[b] &&
+                        gameBoard[a] === gameBoard[c]
+                    ) {
+                        cells[a].classList.add('winner');
+                        cells[b].classList.add('winner');
+                        cells[c].classList.add('winner');
+                        break;
+                    }
+                }
+            }
+            
+            // التحقق من التعادل
+            function checkDraw() {
+                return !gameBoard.includes('');
+            }
+            
+            // إعادة تعيين اللعبة
+            function resetGame() {
+                currentPlayer = 'X';
+                gameBoard = ['', '', '', '', '', '', '', '', ''];
+                gameActive = true;
+                status.textContent = currentPlayerTurn();
+                
+                cells.forEach(cell => {
+                    cell.textContent = '';
+                    cell.classList.remove('x', 'heart', 'winner');
+                });
+                
+                // إخفاء البوب آب إذا كان ظاهراً
+                popup.style.display = 'none';
+            }
+            
+            // إغلاق البوب آب
+            function closePopup() {
+                popup.style.display = 'none';
+                resetGame();
+            }
+            
+            // إضافة event listeners
+            cells.forEach(cell => {
+                cell.addEventListener('click', handleCellClick);
+                cell.addEventListener('touchstart', handleCellClick, { passive: true });
+            });
+            
+            resetBtn.addEventListener('click', resetGame);
+            resetBtn.addEventListener('touchstart', resetGame, { passive: true });
+            
+            closeBtn.addEventListener('click', closePopup);
+            closeBtn.addEventListener('touchstart', closePopup, { passive: true });
+        });
+    </script>
+</body>
+</html>
